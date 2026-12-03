@@ -14,6 +14,7 @@ use App\Models\Upazila;
 use App\Models\User;
 use App\Models\Village;
 use App\Services\Imports\FinanceImporter;
+use App\Services\Imports\ImportTemplate;
 use App\Services\Imports\WaterImporter;
 use App\Support\AreaUnit;
 use App\Support\Bn;
@@ -155,9 +156,21 @@ class ImportService
     public function templateRows(string $type): array
     {
         $headers = array_map(fn ($aliases) => $aliases[0], self::COLUMNS[$type]);
-        $headers['mouza_jl'] = 'মৌজা JL';
+        if (isset($headers['mouza_jl'])) {
+            $headers['mouza_jl'] = 'মৌজা JL';
+        }
 
         return [array_values($headers), self::SAMPLE[$type]];
+    }
+
+    /** The Excel template (instructions and this society's lists inside), written to a temp file. */
+    public function templateWorkbook(string $type): string
+    {
+        [$headers, $sample] = $this->templateRows($type);
+        $path = tempnam(sys_get_temp_dir(), 'imp').'.xlsx';
+        (new ImportTemplate)->write($path, $type, __(self::TYPES[$type][0]), self::isMoney($type), self::COLUMNS[$type], $headers, $sample, self::REQUIRED[$type]);
+
+        return $path;
     }
 
     /** Step 1: read the file, keep the raw cells, and guess the column mapping. */

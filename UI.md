@@ -340,7 +340,7 @@
 | `FundTxnModal`, `FundReceipt` | সঞ্চয়/শেয়ার লেনদেন ও স্লিপ |
 | `PrintParts`, `QrLabel` | প্রিন্টের লেটারহেড, স্বাক্ষর, QR |
 | `QrScanModal` | ক্যামেরা দিয়ে QR স্ক্যান |
-| `ImportWizard` | ধাপে ধাপে Import |
+| `ImportWizard` | ধাপে ধাপে Import; "Excel Template ডাউনলোড" — নির্দেশনা ও drop-down সহ .xlsx |
 | `ReportHub`, `ReportView` | রিপোর্ট কেন্দ্র ও রিপোর্ট |
 | `IntegrityResults` | Integrity Scan-এর ফল |
 | `AuditLogTable` | Audit Log (আগের/পরের মান) |

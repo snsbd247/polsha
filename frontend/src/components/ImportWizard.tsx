@@ -6,7 +6,7 @@ import { DownloadOutlined, InboxOutlined } from '@ant-design/icons'
 import { api, errorMessage } from '../lib/api'
 import { money } from '../lib/accounting'
 import { digits, fmtDate } from '../lib/format'
-import { buildXlsx, download, type Cell } from '../lib/reports'
+import { download } from '../lib/reports'
 import { t as tx } from '../lib/i18n'
 
 export type ImportTypeKey = 'farmers' | 'lands' | 'savings_opening' | 'share_opening' | 'loan_opening' | 'legacy_irrigation' | 'payments' | 'water_connections'
@@ -25,11 +25,15 @@ export function useImportTypes() {
   })
 }
 
-/** Excel template: Bangla header row + one example row, text cells so codes keep their leading zeros. */
-export function downloadTemplate(info: ImportTypeInfo) {
-  const [header, sample] = info.template
-  const rows: Cell[][] = [header.map((h) => ({ v: h, kind: 'text', style: 1 })), sample.map((v) => ({ v, kind: 'text' }))]
-  download(buildXlsx(info.label, rows, header.map((h) => Math.max(12, h.length + 4))), `${info.key}-template.xlsx`)
+/**
+ * The Excel file to fill in, made by the server: the header the importer knows
+ * (required columns in green) over empty rows typed as Text, so mobile and NID
+ * keep their leading zeros; an instructions sheet; and this society's own lists
+ * (villages, mouzas, land types, lifts, seasons …) behind drop-downs.
+ */
+export async function downloadTemplate(info: ImportTypeInfo) {
+  const res = await api.get<Blob>(`/imports/template/${info.key}`, { responseType: 'blob' })
+  download(res.data, `${info.key}-template.xlsx`)
 }
 
 const issueColumns = [
@@ -133,7 +137,7 @@ export default function ImportWizard({ type, help }: { type: ImportTypeKey; help
         }
       />
       <Space wrap>
-        <Button icon={<DownloadOutlined />} disabled={!info} onClick={() => info && downloadTemplate(info)}>
+        <Button icon={<DownloadOutlined />} disabled={!info} onClick={() => info && downloadTemplate(info).catch((e) => message.error(errorMessage(e)))}>
           {tx('Excel Template ডাউনলোড')}
         </Button>
         <Link to={`/imports/audit?type=${type}`}>{tx('আগের ইমপোর্ট ও রোলব্যাক')}</Link>

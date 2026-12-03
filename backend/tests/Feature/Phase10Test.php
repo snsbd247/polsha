@@ -133,6 +133,53 @@ class Phase10Test extends Phase2TestCase
         $this->assertSame('10000000000', $rows[4][1]);
     }
 
+    public function test_excel_templates_carry_the_importers_header_instructions_and_lists(): void
+    {
+        Season::create(['name_bn' => 'বোরো ২০২৬', 'code' => 'B26', 'type' => 'rabi', 'crop' => 'ধান', 'start_date' => '2026-01-01', 'end_date' => '2026-05-31', 'status' => 'active']);
+        $service = app(\App\Services\ImportService::class);
+
+        foreach (array_keys(\App\Services\ImportService::TYPES) as $type) {
+            $res = $this->actingAs($this->admin)->get("/api/imports/template/{$type}")->assertOk();
+            $this->assertStringContainsString('spreadsheetml', $res->headers->get('Content-Type'));
+            $path = $res->baseResponse->getFile()->getPathname();
+
+            // the first sheet (the one the importer reads) is just the header the importer knows
+            [$headers] = $service->templateRows($type);
+            $this->assertSame([1 => $headers], Spreadsheet::read($path, 'xlsx'), $type);
+
+            $zip = new ZipArchive;
+            $zip->open($path);
+            $workbook = $zip->getFromName('xl/workbook.xml');
+            $this->assertStringContainsString('name="তথ্য"', $workbook);
+            $this->assertStringContainsString('name="নির্দেশনা"', $workbook);
+            // data cells are typed as Text, so mobile/NID keep their leading zeros
+            $this->assertStringContainsString('numFmtId="49"', $zip->getFromName('xl/styles.xml'));
+            if ($type === 'legacy_irrigation') {
+                $this->assertStringContainsString('বোরো ২০২৬', $zip->getFromName('xl/worksheets/sheet3.xml'));
+                $this->assertStringContainsString('<dataValidation type="list"', $zip->getFromName('xl/worksheets/sheet1.xml'));
+            }
+            $zip->close();
+            @unlink($path);
+        }
+
+        // the old one-line CSV is still there
+        $this->actingAs($this->admin)->get('/api/imports/template/farmers?format=csv')->assertOk()->assertDownload('farmers-template.csv');
+    }
+
+    public function test_a_filled_excel_template_imports(): void
+    {
+        $this->member('করিম');
+        $path = app(\App\Services\ImportService::class)->templateWorkbook('savings_opening');
+        // fill it the way a person would: same header, one row, Bangla digits
+        [$headers] = app(\App\Services\ImportService::class)->templateRows('savings_opening');
+        \App\Support\XlsxWriter::write($path, [
+            ['name' => 'তথ্য', 'rows' => [$headers, ['১', '১২,৫০০', '০১/০১/২০২৬', 'খাতা ৩']], 'text_cols' => 4, 'blank_rows' => 20],
+        ]);
+
+        $batch = $this->import('savings_opening', new UploadedFile($path, 'data.xlsx', null, null, true), 1);
+        $this->assertEquals(12500, (float) $batch->total_amount);
+    }
+
     public function test_savings_opening_from_excel_posts_against_opening_equity_and_rolls_back(): void
     {
         $karim = $this->member('করিম');

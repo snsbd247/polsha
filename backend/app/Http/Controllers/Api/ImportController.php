@@ -60,12 +60,20 @@ class ImportController extends Controller
         ]);
     }
 
-    public function template(string $type)
+    /** The Excel file to fill in (instructions and drop-down lists inside); ?format=csv gives the old one-line CSV. */
+    public function template(Request $request, string $type)
     {
         abort_unless(isset(ImportService::TYPES[$type]), 404);
-        [$header, $sample] = $this->imports->templateRows($type);
+        if ($request->query('format') === 'csv') {
+            [$header, $sample] = $this->imports->templateRows($type);
 
-        return CsvExport::download("{$type}-template.csv", $header, [$sample]);
+            return CsvExport::download("{$type}-template.csv", $header, [$sample]);
+        }
+        $path = $this->imports->templateWorkbook($type);
+
+        return response()->download($path, "{$type}-template.xlsx", [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend();
     }
 
     public function upload(Request $request, string $type): JsonResponse
