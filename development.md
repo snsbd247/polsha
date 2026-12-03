@@ -10,7 +10,7 @@
 | রিপোজিটরি | https://github.com/snsbd247/polsha (branch `main`) |
 | প্রথম commit | ২৩/০৯/২০২৬ — Phase 1 |
 | শেষ commit | ২৫/১১/২০২৬ — নতুন লোগো; প্রতিটি কাগজ সঠিক মাপে প্রিন্ট |
-| মোট commit | ১০৭ (Md Ismail Hosain-এর নামে; ২৪/১১ থেকে Claude সহ-লেখক) |
+| মোট commit | ১০৯ (Md Ismail Hosain-এর নামে; ২৪/১১ থেকে Claude সহ-লেখক) |
 | কোডের পরিবর্তন | ১,৮৬১ বার ফাইল বদল, +১,৪৭,৪৮১ / −২০,০০৮ লাইন; এখন ৬৯৯টি ফাইল |
 | Feature test | ১৯৮টি test (২৯টি ফাইল) — ২৫/১১/২০২৬-এর পূর্ণ রানে সব পাস (২,৯১৫ assertion) |
 | ডাটাবেজ | ৬০টি migration, ১০৪টি টেবিল |
@@ -254,4 +254,6 @@
 | 104 | 25/11/2026 | `0c93446`, `956c4d6` | Docs: website gallery and notices added on live | — | ডকুমেন্ট |
 | 105 | 25/11/2026 | `a36b241` | Branding: the society's new round seal as the site emblem and favicon | 6 | নতুন লোগো |
 | 106 | 25/11/2026 | `0ab27c0` | Print: each paper on its true size | 15 | প্রিন্টের মাপ |
+| 107 | 25/11/2026 | `36c7fc0` | Docs: new logo and print page sizes | — | ডকুমেন্ট |
+| 108 | 25/11/2026 | `b75609b` | Import: Excel templates with instructions, required columns and drop-downs | 8 | Import-এর Excel ফরম্যাট |
 
