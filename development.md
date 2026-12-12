@@ -126,8 +126,10 @@
 | ২৫/১১/২০২৬ | কমিটির মোবাইল/ইমেইল সবসময় দেখাবে (সমিতির সিদ্ধান্ত; "দেখাবে/দেখাবে না" সুইচ বাদ) — `8ee780b` লাইভে, আগে ব্যাকআপ `polsha-20261125-123847.sql.gz`, bundle `index-DrRdC2QD.js` |
 | ২৫/১১/২০২৬ | লাইভের ওয়েবসাইটে কনটেন্ট (কোড নয়, সেটিংসে): গ্যালারিতে ৯টি ডেমো ছবি (Wikimedia Commons, Public domain/CC0 — সমিতির নিজের ছবি পেলে বদলাতে হবে) ও ৬টি নোটিশ (অনলাইন পেমেন্ট, বকেয়া, QR যাচাই, সদস্যপদ, পানির সংযোগ, ওয়েবসাইট — সফটওয়্যারে যা আছে তা থেকে লেখা; কোনো তারিখ বা সিদ্ধান্ত বানানো নয়)। আগের অবস্থা আছে ব্যাকআপ `polsha-20261125-123847.sql.gz`-এ |
 | ২৫/১১/২০২৬ | নতুন লোগো (`a36b241`; লাইভের সেটিংসে লোগো বদল, আগের লোগোর ফাইল সার্ভারে রাখা) ও প্রিন্টের মাপ (`0ab27c0`) — আগে ব্যাকআপ নিয়ে লাইভে |
+| ০৩–০৪/১২/২০২৬ | Import-এর Excel Template (`b75609b`) লাইভে (সার্ভারের release ০৩/১২ ২২:৩১) |
+| ১২/১২/২০২৬ | **নতুন লোকাল মেশিন:** রিপো `F:\All Projects\Polsha`-এ clone (HEAD `6749d18`); লাইভের কোড GitHub-এর সাথে একই (`routes/api.php` ও `composer.lock`-এর md5 মিল, ৬০টি migration)। লাইভ (`169.40.116.146`) থেকে dump ও `storage/app` (ব্যাকআপ বাদে) → `F:\All Projects\polsha-db\pmpbssl-20261212\`, সার্ভারের অস্থায়ী ফাইল মুছে ফেলা। লোকালে XAMPP `C:\xampp`: পুরোনো `Apache2.4`/`mysql` service `F:\Lovable\xampp`-এর দিকে ছিল (সেই ফোল্ডার নেই) — `C:\xampp`-এ নতুন করে register (Automatic)। DB `polsha`-এ import (sandbox লাইন বাদ) — ১০৪ টেবিল, ১১৩ কৃষক, ১২ ইউজার, ৬০ migration। Composer 2.11.4 (`C:\xampp\php\composer.phar`, SHA256 যাচাই), `composer install`, নতুন `APP_KEY` (DB-তে encrypted ঘর নেই), `npm ci`, build `/pmwmcs/` → `C:\xampp\htdocs\pmwmcs` + লোকাল `.htaccess`/`laravel.php` (কপি `F:\All Projects\polsha-db\xampp-pmwmcs\`)। যাচাই: `localhost/pmwmcs` ও `192.168.0.104/pmwmcs` → 200; `103.154.48.25` (এই নেটওয়ার্কের public IP) ভেতর থেকে সাড়া দেয়নি — রাউটারে port-forward লাগবে। লাইসেন্স আগের মতো `pmpbssl.com`-এ বাঁধা (লোকালে blocked/domain) |
 
-**লোকালে যা বাকি:** লোকাল ডোমেইনের লাইসেন্স key (এখন `pmpbssl.com`-এ বাঁধা, তাই লোকালে signed-in কাজ বন্ধ)। Windows Firewall-এ পোর্ট 80 খোলা হয়েছে ২৪/১১/২০২৬-এ।
+**লোকালে যা বাকি:** লোকাল ডোমেইনের লাইসেন্স key (এখন `pmpbssl.com`-এ বাঁধা, তাই লোকালে signed-in কাজ বন্ধ)। Windows Firewall-এ পোর্ট 80 খোলা হয়েছে ২৪/১১/২০২৬-এ। `103.154.48.25/pmwmcs`-এর জন্য রাউটারে port-forward 80 → `192.168.0.104`।
 
 ---
 

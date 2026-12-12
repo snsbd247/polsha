@@ -189,7 +189,26 @@
 
 **Claude যা করল:** Import পাতার "Excel Template ডাউনলোড" এখন সার্ভার থেকে পূর্ণ .xlsx দেয় — "তথ্য" শিটে ঠিক সেই কলাম যা Import বোঝে (আবশ্যক কলাম সবুজ, Text ঘর, drop-down), "নির্দেশনা" শিটে বাংলায় নিয়ম ও প্রতিটি কলামের ব্যাখ্যা, "তালিকা" শিটে সমিতির ডেটাবেস থেকে গ্রাম/মৌজা/লিফট/ঋণের ধরন ইত্যাদি। জমি ছাড়া অন্য ধরনে ভুল করে "মৌজা JL" কলাম যোগ হওয়ার বাগও ঠিক। পরীক্ষা: প্রতিটি ধরনের Template-এর শিরোনাম Importer-এর সাথে মেলে, এবং পূরণ করা Template সরাসরি Import হয়। লাইভে deploy (bundle `index-CU5qkJcO.js`) — সার্ভারে ৮টি ধরনের Template তৈরি করে যাচাই।
 
-## এই session-এ তৈরি / বদলানো ফাইল
+---
+
+## Session: ১২/১২/২০২৬ — নতুন মেশিনে লোকাল সেটআপ
+
+**ব্যবহারকারী:**
+> https://github.com/snsbd247/polsha.git · SSH IP: 169.40.116.146 · User: pmwmcs · Password: •••••• · File Path: /home/pmwmcs/public_html
+>
+> এইগুলা থেকে ফাইল এবং ডাটাবেজ নিয়ে লোকালে সেটাপ করেন আর সব .md ফাইল গুলো পড়বেন দিয়ে আপনার মেমোরী আপডেট করে নিবেন, পরে আমি কোন কাজ দিলে আগে md ফাইল গুলো পড়বেন তারপর কাজ শুরু করবে আর কাজ শেষ হলে md ফাইল গুলো আপডেট করে নিবেন।
+> লোকালে এক্সেস করবো: localhost/pmwmcs · 103.154.48.25/pmwmcs
+
+**Claude যা করল:**
+1. খালি `F:\All Projects\Polsha`-এ রিপো clone (HEAD `6749d18`, ০৪/১২/২০২৬)। সব .md পড়ে Claude-এর memory-তে প্রজেক্টের সারাংশ ও কাজের নিয়ম (কাজের আগে md পড়া, শেষে md হালনাগাদ) রাখল।
+2. লাইভ সার্ভারে SSH (Windows OpenSSH + `SSH_ASKPASS`): শেষ deploy ০৩/১২; কোড GitHub HEAD-এর সাথে একই। সার্ভারে `mysqldump` ও `storage/app` (ব্যাকআপ বাদে) → `F:\All Projects\polsha-db\pmpbssl-20261212\` → সার্ভারের অস্থায়ী ফাইল মুছল।
+3. লোকালে XAMPP `C:\xampp` (PHP 8.2.12, MariaDB 10.4.32; intl/gd/zip আগে থেকেই চালু)। পুরোনো Apache/MySQL service আগের মেশিনের `F:\Lovable\xampp`-এর দিকে ছিল — `C:\xampp`-এ নতুন করে register ও চালু (Automatic)।
+4. DB `polsha`-এ import — ১০৪ টেবিল, ১১৩ কৃষক, ১২ ইউজার, ৬০ migration (লাইভের সাথে মিল)।
+5. Composer (`C:\xampp\php\composer.phar`) দিয়ে `composer install`; backend `.env` (APP_URL `http://localhost/pmwmcs`, DB `polsha`, `MYSQLDUMP_PATH`); `npm ci`; `/pmwmcs/` base দিয়ে build → `C:\xampp\htdocs\pmwmcs`, সাথে লোকাল `.htaccess` ও `laravel.php`।
+6. যাচাই: `localhost/pmwmcs` (হোম, লগইন, ড্যাশবোর্ড, API) ও LAN `192.168.0.104/pmwmcs` → 200। `103.154.48.25` এই নেটওয়ার্কের public IP; ভেতর থেকে সাড়া দেয়নি — রাউটারে port-forward 80 → 192.168.0.104 লাগবে, বাইরে থেকে যাচাই করতে হবে।
+7. লাইসেন্স আগের মতোই `pmpbssl.com`-এ বাঁধা — লোকালে signed-in কাজ বন্ধ; হাত দেওয়া হয়নি।
+
+## আগের session-এ তৈরি / বদলানো ফাইল
 
 | ফাইল | কী |
 |---|---|

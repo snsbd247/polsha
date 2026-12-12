@@ -3,7 +3,7 @@
 > এই সফটওয়্যারের পুরো পরিকল্পনা: কোন মডিউল কী কাজ করে, কীভাবে কাজ করে, একটার সাথে আরেকটা কীভাবে যুক্ত, আর কোন নিয়ম সব জায়গায় মানা হয়।
 > ডাটাবেজের খুঁটিনাটি [Database.md](Database.md)-এ, স্ক্রিনের নকশা [UI.md](UI.md)-এ, কবে কী তৈরি হয়েছে [development.md](development.md)-এ।
 
-**লাইভ:** https://pmpbssl.com · **লোকাল:** http://localhost/polsha, http://192.168.0.171/polsha, http://160.25.9.132/polsha
+**লাইভ:** https://pmpbssl.com · **লোকাল (১২/১২/২০২৬ থেকে):** http://localhost/pmwmcs, http://103.154.48.25/pmwmcs (আগের মেশিনে ছিল `/polsha`)
 **অবস্থা (২৪/১১/২০২৬):** ১২টি ফেজের সফটওয়্যার সম্পন্ন ও লাইভ। বাকি শুধু সমিতির কাজ: UAT, পুরোনো তথ্য Import, Parallel Run, প্রশিক্ষণ।
 
 ---
@@ -515,12 +515,13 @@ flowchart LR
 | পরিবেশ | ঠিকানা | কোথায় |
 |---|---|---|
 | লাইভ | https://pmpbssl.com | cPanel `pmwmcs@169.40.116.146` (srv3.syncsolutionbd.com; আগে 163.227.239.146) — `~/public_html` (frontend), `~/polsha/backend` (Laravel), DB `pmwmcs_polsha`; PHP 8.2, MariaDB 10.11 |
-| লোকাল | http://localhost/polsha · http://192.168.0.171/polsha · http://160.25.9.132/polsha | XAMPP `F:\Lovable\xampp` (Apache + MariaDB 10.4, Windows service), frontend build `F:\Lovable\polsha-web`, backend `F:\Lovable\polsha\backend`, DB `polsha` |
+| লোকাল (১২/১২/২০২৬ থেকে) | http://localhost/pmwmcs · http://103.154.48.25/pmwmcs (LAN: http://192.168.0.104/pmwmcs) | XAMPP `C:\xampp` (Apache + MariaDB 10.4, PHP 8.2.12, Windows service `Apache2.4` ও `mysql`, Automatic), রিপো `F:\All Projects\Polsha`, frontend build `C:\xampp\htdocs\pmwmcs`, backend `F:\All Projects\Polsha\backend`, DB `polsha` (root, পাসওয়ার্ড নেই); Composer `C:\xampp\php\composer.phar` |
+| পুরোনো লোকাল (আগের মেশিন) | http://localhost/polsha | `F:\Lovable\xampp`, build `F:\Lovable\polsha-web` — এই মেশিনে আর নেই |
 | ডেভেলপমেন্ট | http://localhost:5173 (Vite) + http://127.0.0.1:8000 (`php artisan serve`) | |
 
 **নতুন ভার্সন deploy:** `frontend.tgz` (build) ও `backend.tgz` (`git archive HEAD backend`) → সার্ভারের `~/polsha/releases/` → `bash ~/polsha/server-deploy.sh`। Script আগে দুই প্যাকেজ যাচাই করে, ডাটাবেজ ব্যাকআপ নেয়, `.env` ও `storage/` রেখে দেয়, `composer install`, `migrate`, release বদলায় (আগেরটা `backend.old`), cache করে, frontend বদলায়, cron নিশ্চিত করে।
 
-**লোকাল সাব-পাথ build:** `VITE_API_URL=/polsha/api`, `vite build --base /polsha/`; build ফোল্ডারে `.htaccess` (`RewriteBase /polsha/`) ও `laravel.php`; Apache-এ `Alias /polsha` (`conf/extra/httpd-polsha.conf`)।
+**লোকাল সাব-পাথ build (এখন `/pmwmcs`):** `frontend/.env.xampp.local`-এ `VITE_API_URL=/pmwmcs/api`; `MSYS_NO_PATHCONV=1 npx vite build --mode xampp --base /pmwmcs/ --outDir C:/xampp/htdocs/pmwmcs --emptyOutDir`; তারপর `F:\All Projects\polsha-db\xampp-pmwmcs\`-এর `.htaccess` (`RewriteBase /pmwmcs/`) ও `laravel.php` (backend `F:/All Projects/Polsha/backend`) আবার build ফোল্ডারে কপি করতে হয় (`--emptyOutDir` মুছে দেয়)। htdocs-এর ভেতরে, তাই Apache-এ Alias লাগে না।
 
 ---
 
@@ -539,7 +540,8 @@ flowchart LR
 
 **লোকাল কপির জন্য:**
 - [ ] লোকাল ঠিকানার জন্য লাইসেন্স key (এখন লাইসেন্স `pmpbssl.com`-এ বাঁধা, তাই লোকালে signed-in কাজ বন্ধ)
-- [x] Windows Firewall-এ পোর্ট 80 খোলা (২৪/১১/২০২৬, rule "Polsha - Apache HTTP (TCP 80)")
+- [x] Windows Firewall-এ পোর্ট 80 খোলা (২৪/১১/২০২৬, rule "Polsha - Apache HTTP (TCP 80)"; নতুন মেশিনেও (১২/১২/২০২৬) পোর্ট 80-এর দুটি Allow rule আছে)
+- [ ] `103.154.48.25/pmwmcs` বাইরে থেকে খুলতে রাউটারে port-forward 80 → `192.168.0.104` (এই PC) লাগবে — ১২/১২-এ ভেতর থেকে সাড়া দেয়নি (রাউটার NAT loopback না দিলে ভেতর থেকে এমনই হয়), বাইরে থেকে যাচাই বাকি
 
 **ভবিষ্যতের উন্নতি (পরামর্শ):**
 - [ ] ব্যাকআপ/ডেটা সঠিকতা/SMS/লাইসেন্সের সতর্কবার্তা ইমেইল/SMS-এ পাঠানো

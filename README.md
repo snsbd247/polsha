@@ -1129,6 +1129,8 @@ npm run dev                        # http://localhost:5173
 
 XAMPP-এ Windows: `.env`-এ `MYSQLDUMP_PATH="F:/web/mysql/bin/mysqldump.exe"`।
 
+**এখনকার লোকাল (১২/১২/২০২৬):** `http://localhost/pmwmcs` — XAMPP `C:\xampp`, build `C:\xampp\htdocs\pmwmcs`, backend `F:\All Projects\Polsha\backend`, DB `polsha`। বিস্তারিত [plan.md](plan.md) §৯ ও [development.md](development.md)। নিচের ধাপগুলো একই, শুধু `/polsha` → `/pmwmcs`।
+
 **XAMPP-এ লাইভের মতো সাব-পাথে (`http://localhost/polsha`):**
 - `frontend/.env.xampp.local`-এ `VITE_API_URL=/polsha/api` (ফাইলটি git-এ যায় না)
 - build: `MSYS_NO_PATHCONV=1 npx vite build --mode xampp --base /polsha/ --outDir F:/Lovable/polsha-web --emptyOutDir` (Git Bash-এ `MSYS_NO_PATHCONV=1` না দিলে `/polsha/` পথ বদলে যায়)
