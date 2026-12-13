@@ -50,11 +50,20 @@ class ImportService
 
     public const COLUMNS = [
         'farmers' => [
-            'name_bn' => ['নাম', 'name'], 'name_en' => ['ইংরেজি নাম', 'english name'], 'father_name' => ['পিতার নাম', 'father'],
-            'mother_name' => ['মাতার নাম', 'mother'], 'gender' => ['লিঙ্গ', 'sex'], 'nid' => ['nid', 'এনআইডি', 'জাতীয় পরিচয়পত্র'],
-            'mobile' => ['মোবাইল', 'phone'], 'upazila' => ['উপজেলা'], 'union' => ['ইউনিয়ন'], 'village' => ['গ্রাম'],
-            'mouza_jl' => ['মৌজা jl', 'jl', 'জেএল'], 'para' => ['পাড়া', 'বাড়ি'], 'member_no' => ['সদস্য নং', 'member no'],
-            'admitted_on' => ['ভর্তির তারিখ', 'admission date'],
+            'name_bn' => ['নাম', 'name', 'কৃষকের নাম'], 'name_en' => ['ইংরেজি নাম', 'english name'], 'father_name' => ['পিতার নাম', 'father', 'পিতা', 'পিতা/স্বামী'],
+            'mother_name' => ['মাতার নাম', 'mother', 'মাতা'], 'spouse_name' => ['স্বামী/স্ত্রীর নাম', 'স্বামী/স্ত্রী', 'spouse'],
+            'marital_status' => ['বৈবাহিক অবস্থা', 'marital status'], 'gender' => ['লিঙ্গ', 'sex', 'gender'],
+            'date_of_birth' => ['জন্ম তারিখ', 'জন্মতারিখ', 'date of birth', 'dob'],
+            'nid' => ['nid', 'এনআইডি', 'জাতীয় পরিচয়পত্র', 'এনআইডি নং', 'nid no'], 'birth_reg_no' => ['জন্ম নিবন্ধন নং', 'জন্ম নিবন্ধন', 'birth reg no'],
+            'mobile' => ['মোবাইল', 'phone', 'mobile', 'মোবাইল নং'], 'alt_mobile' => ['বিকল্প মোবাইল', 'alt mobile'], 'email' => ['ইমেইল', 'email'],
+            'upazila' => ['উপজেলা', 'upazila'], 'union' => ['ইউনিয়ন', 'union'], 'village' => ['গ্রাম', 'village'],
+            'mouza_jl' => ['মৌজা jl', 'jl', 'জেএল'], 'para' => ['পাড়া', 'বাড়ি', 'পাড়া/বাড়ি'],
+            'post_office' => ['ডাকঘর', 'post office'], 'post_code' => ['পোস্ট কোড', 'post code'],
+            'occupation' => ['পেশা', 'occupation'], 'secondary_occupation' => ['দ্বিতীয় পেশা', 'secondary occupation'],
+            'education_level' => ['শিক্ষাগত যোগ্যতা', 'শিক্ষা', 'education'], 'blood_group' => ['রক্তের গ্রুপ', 'blood group'],
+            'farmer_type' => ['কৃষকের ধরন', 'farmer type'],
+            'member_no' => ['সদস্য নং', 'member no'], 'admitted_on' => ['ভর্তির তারিখ', 'admission date'],
+            'remarks' => ['মন্তব্য', 'remarks'],
         ],
         'lands' => [
             'upazila' => ['উপজেলা'], 'mouza_jl' => ['মৌজা jl', 'jl', 'জেএল'], 'survey' => ['জরিপ'], 'khatian_no' => ['খতিয়ান', 'khatian'],
@@ -110,8 +119,16 @@ class ImportService
     ];
 
     private const SAMPLE = [
-        'farmers' => ['আব্দুল করিম', 'Abdul Karim', 'রহিম উদ্দিন', 'রহিমা খাতুন', 'পুরুষ', '1985123456', '01711223344',
-            'সাভার', 'আশুলিয়া', 'পলাশবাড়ী', '12', 'উত্তর পাড়া', '96', '01/01/2010'],
+        // keyed by column, so a new column can't shift the rest
+        'farmers' => [
+            'name_bn' => 'আব্দুল করিম', 'name_en' => 'Abdul Karim', 'father_name' => 'রহিম উদ্দিন', 'mother_name' => 'রহিমা খাতুন',
+            'spouse_name' => 'ফাতেমা বেগম', 'marital_status' => 'বিবাহিত', 'gender' => 'পুরুষ', 'date_of_birth' => '15/06/1975',
+            'nid' => '1985123456', 'birth_reg_no' => '', 'mobile' => '01711223344', 'alt_mobile' => '', 'email' => '',
+            'upazila' => 'সাভার', 'union' => 'আশুলিয়া', 'village' => 'পলাশবাড়ী', 'mouza_jl' => '12', 'para' => 'উত্তর পাড়া',
+            'post_office' => 'আশুলিয়া', 'post_code' => '1341', 'occupation' => 'কৃষক', 'secondary_occupation' => 'মৎস্য চাষ',
+            'education_level' => 'প্রাথমিক', 'blood_group' => 'B+', 'farmer_type' => 'মালিক ও নিজ চাষি',
+            'member_no' => '96', 'admitted_on' => '01/01/2010', 'remarks' => '',
+        ],
         'lands' => ['সাভার', '12', 'RS', '145', '1023', '33', 'শতক', 'মাঝারি উঁচু জমি', 'চাষাধীন',
             'F-000001:50; F-000002:50', '01/01/2015', 'F-000003', 'বর্গা', '01/01/2024', 'ফসলের অর্ধেক', '২য় লিফট'],
         'savings_opening' => ['96', '12,500', '', 'খাতা নং ৩, পৃষ্ঠা ১২'],
@@ -120,6 +137,44 @@ class ImportService
         'legacy_irrigation' => ['L-000001', '', '', '', '', 'বোরো ২০২৫', '3300', '1000', '15/03/2025', ''],
         'payments' => ['১২৩৪', '20/04/2025', 'IRR-000010', '', '', '1500', 'নগদ', 'আব্দুল করিম', ''],
         'water_connections' => ['রহিম উদ্দিন', 'Rahim Uddin', 'করিম উদ্দিন', '01711223344', 'পলাশবাড়ী', 'উত্তর পাড়া', 'আবাসিক', '', '01/03/2022', '', '600'],
+    ];
+
+    /** Farmer columns whose value must come from a config list: key => [erp.farmer.* list, label]. */
+    public const FARMER_OPTIONS = [
+        'marital_status' => ['marital_statuses', 'বৈবাহিক অবস্থা'],
+        'occupation' => ['occupations', 'পেশা'],
+        'education_level' => ['education_levels', 'শিক্ষাগত যোগ্যতা'],
+        'blood_group' => ['blood_groups', 'রক্তের গ্রুপ'],
+        'farmer_type' => ['farmer_types', 'কৃষকের ধরন'],
+    ];
+
+    /** Other ways old registers write the same value (matched after the label and the key). */
+    private const OPTION_ALIASES = [
+        'occupations' => [
+            'farmer' => ['কৃষি', 'কৃষিকাজ', 'কৃষি কাজ', 'চাষী', 'চাষি', 'গৃহস্থ'],
+            'business' => ['ব্যবসা', 'ব্যাবসা', 'ব্যবসায়', 'ব্যাবসায়ী'],
+            'service' => ['চাকরি', 'চাকুরী', 'চাকুরি', 'চাকুরীজীবী', 'চাকরিজীবি', 'job'],
+            'labour' => ['দিনমজুর', 'মজুর', 'শ্রমজীবী', 'labor', 'day labourer'],
+            'housewife' => ['গৃহিনী', 'গৃহকর্ম', 'house wife'],
+        ],
+        'education_levels' => [
+            'none' => ['নাই', 'নেই', 'অশিক্ষিত', 'স্বাক্ষর জ্ঞান', 'illiterate'],
+            'primary' => ['পঞ্চম', '৫ম', 'psc'],
+            'secondary' => ['এসএসসি', 'ssc', 'দাখিল', 'অষ্টম', '৮ম', 'jsc', 'এসএসসি পাশ'],
+            'higher_secondary' => ['এইচএসসি', 'hsc', 'আলিম'],
+            'graduate' => ['বিএ', 'ba', 'bsc', 'বিএসসি', 'ডিগ্রী', 'ডিগ্রি', 'অনার্স', 'ফাজিল', 'honours'],
+            'postgraduate' => ['এমএ', 'ma', 'msc', 'মাস্টার্স', 'কামিল', 'masters'],
+        ],
+        'marital_statuses' => [
+            'divorced' => ['তালাকপ্রাপ্ত', 'তালাক'],
+            'unmarried' => ['অবিবাহিতা'],
+            'widowed' => ['বিধবা', 'বিপত্নীক'],
+        ],
+        'farmer_types' => [
+            'tenant' => ['লিজ চাষি', 'ইজারা চাষি', 'লিজ'],
+            'sharecropper' => ['বর্গা', 'বর্গা চাষি', 'বর্গাচাষী'],
+            'owner_cultivator' => ['মালিক ও চাষি', 'নিজ চাষি'],
+        ],
     ];
 
     /** How long an unfinished upload/preview is kept. */
@@ -160,7 +215,12 @@ class ImportService
             $headers['mouza_jl'] = 'মৌজা JL';
         }
 
-        return [array_values($headers), self::SAMPLE[$type]];
+        $sample = self::SAMPLE[$type];
+        if (! array_is_list($sample)) {
+            $sample = array_map(fn ($key) => $sample[$key] ?? '', array_keys(self::COLUMNS[$type]));
+        }
+
+        return [array_values($headers), $sample];
     }
 
     /** The Excel template (instructions and this society's lists inside), written to a temp file. */
@@ -400,12 +460,46 @@ class ImportService
         if ($nid && ! preg_match('/^(\d{10}|\d{13}|\d{17})$/', $nid)) {
             $e[] = __('NID ১০/১৩/১৭ অঙ্কের নয়');
         }
-        $mobile = Bn::toEnDigits($r['mobile'] ?? '') ?: null;
-        if ($mobile && strlen($mobile) === 10 && str_starts_with($mobile, '1')) {
-            $mobile = '0'.$mobile; // Excel drops the leading zero
-        }
+        $mobile = $this->mobile($r['mobile'] ?? '');
         if ($mobile && ! preg_match('/^01[3-9]\d{8}$/', $mobile)) {
             $e[] = __('মোবাইল নম্বর সঠিক নয়');
+        }
+        $altMobile = $this->mobile($r['alt_mobile'] ?? '');
+        if ($altMobile && ! preg_match('/^01[3-9]\d{8}$/', $altMobile)) {
+            $e[] = __('বিকল্প মোবাইল নম্বর সঠিক নয়');
+        }
+        $birthReg = preg_replace('/\D/', '', Bn::toEnDigits($r['birth_reg_no'] ?? '') ?? '') ?: null;
+        if ($birthReg && strlen($birthReg) !== 17) {
+            $e[] = __('জন্ম নিবন্ধন নম্বর ১৭ অঙ্কের হতে হবে');
+        }
+        $email = trim($r['email'] ?? '') ?: null;
+        if ($email && (! filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150)) {
+            $e[] = __('ইমেইল সঠিক নয়');
+        }
+        $postCode = Bn::toEnDigits(trim($r['post_code'] ?? '')) ?: null;
+        if ($postCode && ! preg_match('/^\d{4}$/', $postCode)) {
+            $e[] = __('পোস্ট কোড ৪ অঙ্কের হতে হবে');
+        }
+        $dob = null;
+        if (($r['date_of_birth'] ?? '') !== '') {
+            $dob = $this->date($r['date_of_birth']);
+            if (! $dob || $dob >= today()->toDateString()) {
+                $e[] = __('জন্ম তারিখ বোঝা যায়নি (দিন/মাস/বছর)');
+                $dob = null;
+            }
+        }
+        $options = [];
+        foreach (self::FARMER_OPTIONS as $key => [$list, $label]) {
+            $options[$key] = $this->option($list, $r[$key] ?? '');
+            if (($r[$key] ?? '') !== '' && ! $options[$key]) {
+                $e[] = __(':p0 ":p1" তালিকায় নেই', ['p0' => __($label), 'p1' => $r[$key]]);
+            }
+        }
+        foreach (['name_bn' => 150, 'name_en' => 150, 'father_name' => 150, 'mother_name' => 150, 'spouse_name' => 150,
+            'secondary_occupation' => 50, 'post_office' => 100, 'para' => 255, 'remarks' => 2000] as $key => $max) {
+            if (mb_strlen($r[$key] ?? '') > $max) {
+                $e[] = __(':p0 সর্বোচ্চ :p1 অক্ষর', ['p0' => __(self::COLUMNS['farmers'][$key][0]), 'p1' => Bn::toBnDigits((string) $max)]);
+            }
         }
 
         [$village, $mouza, $locErr, $locWarn] = $this->resolveLocation($r);
@@ -450,8 +544,13 @@ class ImportService
 
         return [[
             'name_bn' => $r['name_bn'], 'name_en' => ($r['name_en'] ?? '') ?: null, 'father_name' => $r['father_name'],
-            'mother_name' => ($r['mother_name'] ?? '') ?: null, 'gender' => $gender, 'nid' => $nid, 'mobile' => $mobile,
+            'mother_name' => ($r['mother_name'] ?? '') ?: null, 'spouse_name' => ($r['spouse_name'] ?? '') ?: null,
+            'gender' => $gender, 'date_of_birth' => $dob, 'nid' => $nid, 'birth_reg_no' => $birthReg,
+            'mobile' => $mobile, 'alt_mobile' => $altMobile, 'email' => $email,
             'village_id' => $village?->id, 'mouza_id' => $mouza?->id, 'para' => ($r['para'] ?? '') ?: null,
+            'post_office' => ($r['post_office'] ?? '') ?: null, 'post_code' => $postCode,
+            'secondary_occupation' => ($r['secondary_occupation'] ?? '') ?: null, 'remarks' => ($r['remarks'] ?? '') ?: null,
+            ...$options,
             'member_no' => $memberNo, 'admitted_on' => $admittedOn,
             // For the preview table:
             'village' => $village?->name_bn, 'mouza' => $mouza?->name_bn,
@@ -572,6 +671,9 @@ class ImportService
             'name_bn' => $r['name_bn'], 'name_en' => $r['name_en'], 'father_name' => $r['father_name'],
             'mother_name' => $r['mother_name'], 'gender' => $r['gender'], 'nid' => $r['nid'], 'mobile' => $r['mobile'],
             'village_id' => $r['village_id'], 'mouza_id' => $r['mouza_id'], 'para' => $r['para'],
+            ...collect(['spouse_name', 'marital_status', 'date_of_birth', 'birth_reg_no', 'alt_mobile', 'email', 'post_office', 'post_code',
+                'occupation', 'secondary_occupation', 'education_level', 'blood_group', 'farmer_type', 'remarks'])
+                ->mapWithKeys(fn ($k) => [$k => $r[$k] ?? null])->all(),
             'created_by' => $user->id, 'import_batch_id' => $batch->id,
         ]);
         // Import names the pairing explicitly, so link the mouza to the village if it isn't yet.
@@ -657,5 +759,46 @@ class ImportService
     private function date(string $v): ?string
     {
         return ImportValue::date($v);
+    }
+
+    /** Bangla digits, spaces/dashes and +88 removed; the leading 0 Excel drops put back. */
+    private function mobile(string $v): ?string
+    {
+        $m = preg_replace('/[\s\-]/', '', Bn::toEnDigits(trim($v)) ?? '');
+        $m = preg_replace('/^(\+?88)(?=01)/', '', $m);
+        if (strlen($m) === 10 && str_starts_with($m, '1')) {
+            $m = '0'.$m;
+        }
+
+        return $m ?: null;
+    }
+
+    /**
+     * A value from one of the erp.farmer.* lists: its Bangla label (also each
+     * part of "বিধবা/বিপত্নীক" and the text around "(SSC)"), its key, or a
+     * common way of writing it. Case and spaces don't matter.
+     */
+    private function option(string $list, string $v): ?string
+    {
+        $norm = fn ($s) => mb_strtolower(preg_replace('/\s+/u', ' ', trim((string) $s)));
+        $v = $norm($v);
+        if ($v === '') {
+            return null;
+        }
+        if ($list === 'blood_groups') {
+            // "a positive", "B -ve", "O+ve", "এবি পজিটিভ" → A+, B-, O+, AB+
+            $v = str_replace(['positive', 'পজিটিভ', 'negative', 'নেগেটিভ', 'এবি', 'এ', 'বি', 'ও'], ['+', '+', '-', '-', 'ab', 'a', 'b', 'o'], $v);
+            $v = strtoupper(preg_replace('/([+-])ve$/', '$1', str_replace(' ', '', $v)));
+        }
+        foreach (config("erp.farmer.$list") as $key => $label) {
+            $names = [$key, $label, ...preg_split('/[\/()]/u', $label), ...(self::OPTION_ALIASES[$list][$key] ?? [])];
+            foreach ($names as $name) {
+                if ($norm($name) !== '' && $norm($name) === $norm($v)) {
+                    return $key;
+                }
+            }
+        }
+
+        return null;
     }
 }

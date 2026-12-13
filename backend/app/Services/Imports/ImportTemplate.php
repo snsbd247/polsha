@@ -42,16 +42,30 @@ class ImportTemplate
             'name_en' => 'ইংরেজিতে নাম। না জানলে খালি রাখুন।',
             'father_name' => 'পিতার নাম।',
             'mother_name' => 'মাতার নাম।',
+            'spouse_name' => 'স্বামী বা স্ত্রীর নাম। না থাকলে খালি।',
+            'marital_status' => 'বিবাহিত / অবিবাহিত / তালাক প্রাপ্ত / বিধবা/বিপত্নীক — তালিকা থেকে বাছুন।',
             'gender' => 'পুরুষ / মহিলা / অন্যান্য — তালিকা থেকে বাছুন।',
+            'date_of_birth' => 'জন্ম তারিখ, দিন/মাস/বছর (যেমন ১৫/০৬/১৯৭৫)। না জানলে খালি।',
             'nid' => 'জাতীয় পরিচয়পত্র নম্বর: ১০, ১৩ বা ১৭ অঙ্ক। একই NID দুজনের হবে না। না থাকলে খালি।',
-            'mobile' => '১১ অঙ্কের মোবাইল, ০১ দিয়ে শুরু। না থাকলে খালি।',
+            'birth_reg_no' => 'NID না থাকলে ১৭ অঙ্কের জন্ম নিবন্ধন নম্বর। না থাকলে খালি।',
+            'mobile' => '১১ অঙ্কের মোবাইল, ০১ দিয়ে শুরু (+৮৮ ও ড্যাশ নিজে বাদ যায়)। না থাকলে খালি।',
+            'alt_mobile' => 'আরেকটি মোবাইল নম্বর (ঐচ্ছিক)।',
+            'email' => 'ইমেইল ঠিকানা (ঐচ্ছিক)।',
             'upazila' => 'উপজেলার নাম, সফটওয়্যারে যেভাবে লেখা আছে।',
             'union' => 'ইউনিয়নের নাম।',
             'village' => 'গ্রামের নাম — আগে সফটওয়্যারের "এলাকা" পাতায় গ্রামটি থাকতে হবে ("তালিকা" শিট দেখুন)।',
             'mouza_jl' => 'মৌজার JL নম্বর (শুধু নম্বর)। কোন JL কোন মৌজা, "তালিকা" শিটে আছে।',
             'para' => 'পাড়া বা বাড়ির নাম। না থাকলে খালি।',
+            'post_office' => 'ডাকঘরের নাম (ঐচ্ছিক)।',
+            'post_code' => '৪ অঙ্কের পোস্ট কোড (ঐচ্ছিক)।',
+            'occupation' => 'প্রধান পেশা — তালিকা থেকে বাছুন ("কৃষি", "ব্যবসা", "দিনমজুর" লিখলেও চলবে)।',
+            'secondary_occupation' => 'অন্য কোনো পেশা থাকলে, নিজের মতো লিখুন (সর্বোচ্চ ৫০ অক্ষর)।',
+            'education_level' => 'শিক্ষাগত যোগ্যতা — তালিকা থেকে বাছুন (SSC, HSC, ডিগ্রি লিখলেও চলবে)।',
+            'blood_group' => 'রক্তের গ্রুপ: A+, A-, B+, B-, AB+, AB-, O+, O-।',
+            'farmer_type' => 'জমির মালিক / মালিক ও নিজ চাষি / বর্গাচাষি / লিজ চাষি / কৃষি শ্রমিক — তালিকা থেকে বাছুন।',
             'member_no' => 'সমিতির সদস্য হলে পুরোনো খাতার সদস্য নং; সদস্য না হলে খালি।',
             'admitted_on' => 'সদস্য নং দিলে সদস্যপদে ভর্তির তারিখ (দিন/মাস/বছর) আবশ্যক।',
+            'remarks' => 'যেকোনো মন্তব্য (যেমন পুরোনো খাতার পৃষ্ঠা নম্বর)।',
         ],
         'lands' => [
             'upazila' => 'জমি যে উপজেলায়।',
@@ -181,7 +195,7 @@ class ImportTemplate
         foreach ($keys as $i => $key) {
             $isReq = in_array($key, $required, true);
             $head[] = ['v' => $headers[$i], 's' => $isReq ? X::HEAD_REQ : X::HEAD];
-            $dataWidths[] = in_array($key, ['owners', 'name_bn', 'name_en', 'father_name', 'mother_name', 'remarks', 'terms', 'address', 'product', 'season'], true) ? 26 : 16;
+            $dataWidths[] = in_array($key, ['owners', 'name_bn', 'name_en', 'father_name', 'mother_name', 'spouse_name', 'farmer_type', 'remarks', 'terms', 'address', 'product', 'season'], true) ? 26 : 16;
             if (isset($listCols[$key])) {
                 $count = count($lists[$key][1]);
                 $validations[] = [$i, X::range(self::LISTS, $listCols[$key], 2, $count + 1)];
@@ -276,6 +290,9 @@ class ImportTemplate
             $add('village', 'গ্রাম', $vs->map(fn ($v) => [$v->name_bn, trim(($v->union?->name_bn ?? '').', '.($v->union?->upazila?->name_bn ?? ''), ', ')]));
             if ($type === 'farmers') {
                 $add('gender', 'লিঙ্গ', [['পুরুষ', ''], ['মহিলা', ''], ['অন্যান্য', '']]);
+                foreach (\App\Services\ImportService::FARMER_OPTIONS as $key => [$list, $title]) {
+                    $add($key, $title, collect(config("erp.farmer.$list"))->map(fn ($label) => [$label, '']));
+                }
                 $unions = $vs->pluck('union')->filter()->unique('id')->sortBy('name_bn');
                 $add('union', 'ইউনিয়ন', $unions->map(fn ($u) => [$u->name_bn, $u->upazila?->name_bn ?? '']));
             }

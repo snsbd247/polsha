@@ -446,4 +446,34 @@ class LandTest extends Phase2TestCase
         $this->assertSame(2, Land::where('dag_no', '1024')->first()->owners()->count());
         $this->assertSame(2, ImportBatch::count());
     }
+
+    public function test_farmer_import_takes_every_profile_field_in_the_ways_old_registers_write_them(): void
+    {
+        $user = $this->officer();
+        $csv = "\xEF\xBB\xBFনাম,পিতা/স্বামী,লিঙ্গ,উপজেলা,ইউনিয়ন,গ্রাম,মৌজা JL,স্বামী/স্ত্রীর নাম,বৈবাহিক অবস্থা,জন্ম তারিখ,জন্ম নিবন্ধন নং,"
+            ."মোবাইল,বিকল্প মোবাইল,ইমেইল,ডাকঘর,পোস্ট কোড,পেশা,দ্বিতীয় পেশা,শিক্ষা,রক্তের গ্রুপ,কৃষকের ধরন,মন্তব্য\n"
+            // labels, Bangla digits, +88 and dashes, common spellings
+            ."করিম,রহিম,পুরুষ,সাভার,আশুলিয়া,পলাশবাড়ী,12,ফাতেমা,বিবাহিত,১৫/০৬/১৯৭৫,১২৩৪৫৬৭৮৯০১২৩৪৫৬৭,+৮৮০১৭১১-২২৩৩৪৪,1811223344,karim@example.com,আশুলিয়া,১৩৪১,কৃষি,মৎস্য চাষ,SSC,b +ve,বর্গা,খাতা ২ পৃষ্ঠা ৫\n"
+            // English keys work too
+            ."রহিমা,জলিল,female,সাভার,আশুলিয়া,পলাশবাড়ী,12,,widowed,,,,,,,,housewife,,graduate,O-,labourer,\n"
+            // every list/format error at once
+            ."ভুল,ভুল,পুরুষ,সাভার,আশুলিয়া,পলাশবাড়ী,12,,জানি না,৩১/০২/১৯৮০,123,,0123,not-an-email,,12345,পাইলট,,পিএইচডি,C+,মালিক নয়,\n";
+        $preview = $this->actingAs($user)->post('/api/imports/farmers/preview', ['file' => UploadedFile::fake()->createWithContent('f.csv', $csv)], ['Accept' => 'application/json'])
+            ->assertOk()->assertJson(['total' => 3, 'valid' => 2]);
+        $this->assertSame(4, $preview->json('errors.0.line'));
+        $this->assertCount(10, $preview->json('errors.0.messages')); // dob, birth reg, alt mobile, email, post code + 5 lists
+
+        $this->actingAs($user)->postJson('/api/imports/commit', ['token' => $preview->json('token')])->assertOk()->assertJson(['imported_rows' => 2]);
+        $karim = Farmer::where('name_bn', 'করিম')->first();
+        $this->assertSame(
+            ['ফাতেমা', 'married', '1975-06-15', '12345678901234567', '01711223344', '01811223344', 'karim@example.com', 'আশুলিয়া', '1341',
+                'farmer', 'মৎস্য চাষ', 'secondary', 'B+', 'sharecropper', 'খাতা ২ পৃষ্ঠা ৫'],
+            [$karim->spouse_name, $karim->marital_status, $karim->date_of_birth->toDateString(), $karim->birth_reg_no, $karim->mobile, $karim->alt_mobile,
+                $karim->email, $karim->post_office, $karim->post_code, $karim->occupation, $karim->secondary_occupation, $karim->education_level,
+                $karim->blood_group, $karim->farmer_type, $karim->remarks],
+        );
+        $rahima = Farmer::where('name_bn', 'রহিমা')->first();
+        $this->assertSame(['female', 'widowed', 'housewife', 'graduate', 'O-', 'labourer'],
+            [$rahima->gender, $rahima->marital_status, $rahima->occupation, $rahima->education_level, $rahima->blood_group, $rahima->farmer_type]);
+    }
 }
