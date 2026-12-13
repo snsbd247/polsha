@@ -218,6 +218,10 @@
 3. `ImportTemplate`: নতুন কলামের নির্দেশনা, বৈবাহিক অবস্থা/পেশা/শিক্ষা/রক্তের গ্রুপ/কৃষকের ধরনের drop-down।
 4. Test যোগ, পুরো suite ২০১টি পাস; লোকাল DB থেকে Template `F:\All Projects\polsha-db\templates\farmers-import-template.xlsx`।
 5. লক্ষ্য করল: লাইভের কপিতে আসল মৌজা নেই — শুধু ডেমোর JL 301–304; আসল কৃষক Import-এর আগে এলাকা পাতায় মৌজা যোগ করতে হবে।
+
+**ব্যবহারকারী:** "korO" (commit, push ও লাইভে deploy)
+
+**Claude যা করল:** commit `2d9dcee` → GitHub; `server-deploy.sh` দিয়ে লাইভে (আগে ব্যাকআপ `polsha-20261213-180958.sql.gz`, migration নেই, bundle `index-CU5qkJcO.js` অপরিবর্তিত)। যাচাই: লাইভে কৃষকের Template ২৮ কলাম, সাইট ও API 200, লগে error নেই। SSH-এর জন্য সাময়িক askpass ফাইল কাজ শেষে মুছে ফেলা।
 ## আগের session-এ তৈরি / বদলানো ফাইল
 
 | ফাইল | কী |
